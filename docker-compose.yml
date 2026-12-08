@@ -1,0 +1,22 @@
+name: cc-tirecure-lab-tirecure-09
+services:
+  tirecure:
+    build: ./backend
+    container_name: cc-tirecure-lab-tirecure-09
+    ports: ["14408:14400"]
+    volumes:
+      - tirecure_sqlite:/data
+      - ./frontend:/app/frontend:ro
+    environment:
+      TIRECURE_DATA: /data
+      TIRECURE_PORT: "14400"
+      PYTHONPATH: /app/backend
+      LAB_FRONTEND: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:14400/login', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+volumes:
+  tirecure_sqlite:

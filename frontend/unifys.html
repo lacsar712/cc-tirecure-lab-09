@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>轮胎硫化台 · 均匀性测</title>
+  <link rel="stylesheet" href="/static/css/tirecure.css" />
+</head>
+<body>
+<nav class="nav-top"><span class="brand">轮胎硫化台</span><a href="/greens.html">生胎入模</a><a href="/batches.html">硫化批</a><a href="/curves.html">温压曲线</a><a href="/rheos.html">硫变仪读点</a><a href="/cools.html">出模冷却</a><a href="/unifys.html" class="active">均匀性测</a><a href="/balances.html">动平衡复检</a><a href="/certs.html">出厂硫化签</a><button type="button" id="btn-logout">退出登录</button></nav>
+  <div class="page-main">
+
+    <header>
+      <h1>均匀性测</h1>
+      <p class="muted">生胎入模 → 硫化批 → 温压曲线 → 硫变仪读点 → 出模冷却 → 均匀性测 → 动平衡复检 → 出厂硫化签</p>
+      <p id="session-banner" class="muted">加载会话…</p>
+    </header>
+    <div id="flash-bar" class="flash hidden"></div>
+    <section class="card">
+      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="data-table"></div>
+    </section>
+    <section class="card">
+      <h2>本工序写入</h2>
+      <form id="action-form" class="grid-form" data-write-only>
+        <label>uni_no<input name="uni_no" type="text" required /></label>
+        <label>batch_no<input name="batch_no" type="text" required /></label>
+        <label>rfv<input name="rfv" type="number" required /></label>
+        <label>status<input name="status" type="text" required /></label>
+        <label>note<input name="note" type="text" /></label>
+        <button type="submit" data-write-only>提交写入</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>工序汇总</h2>
+      <pre id="summary-box" class="mono"></pre>
+    </section>
+    <section class="card">
+      <h2>联读</h2>
+      <div class="row">
+        <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
+        <button type="button" id="btn-cross">联读</button>
+      </div>
+      <pre id="cross-out" class="mono"></pre>
+      <div id="readiness-box" class="muted" style="margin-top:10px"></div>
+    </section>
+    <section class="card">
+      <h2>阻断队列（只读）</h2>
+      <div id="triage-hint" class="muted">加载中…</div>
+    </section>
+  </div>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/pages/unifys.js"></script>
+</body>
+</html>

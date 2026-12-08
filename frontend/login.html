@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>轮胎硫化台 · 登录</title>
+  <link rel="stylesheet" href="/static/css/tirecure.css" />
+</head>
+<body class="login-shell">
+  <main class="login-card">
+    <h1>轮胎硫化台</h1>
+    <p class="muted">生胎入模 → 硫化批 → 温压曲线 → 硫变仪读点 → 出模冷却 → 均匀性测 → 动平衡复检 → 出厂硫化签</p>
+    <form id="login-form">
+      <label>账号<input name="username" value="dispatcher" autocomplete="username" required /></label>
+      <label>密码<input name="password" type="password" value="tirecure" autocomplete="current-password" required /></label>
+      <button type="submit">进入台面</button>
+    </form>
+    <p id="login-error" class="flash hidden"></p>
+  </main>
+  <script src="/static/js/common.js"></script>
+  <script>
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await TC.api("POST", "/api/login", { username: fd.get("username"), password: fd.get("password") });
+        location.href = "/greens.html";
+      } catch (ex) {
+        const err = document.getElementById("login-error");
+        err.textContent = String(ex.message || ex);
+        err.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
