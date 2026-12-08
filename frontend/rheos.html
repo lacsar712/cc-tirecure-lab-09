@@ -16,6 +16,31 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card tc09-surface">
+      <h2>硫变席 · 预挂签（同一把 TC09 失败锁）</h2>
+      <p class="muted" style="margin:4px 0 10px">
+        失败档轮胎（BATC-07 / BAL_-07）硫变席也不准预挂签；好胎清锁后可预挂。后端 <code>POST /api/rheos/pre-sign</code> 事务内同锁裁决。
+      </p>
+      <form id="prehang-form" class="tc09-sign-desk" data-write-only>
+        <label>批号 batch_no
+          <input name="batch_no" id="prehang-batch" list="tc09-rheo-batch-list" required placeholder="如 BATC-07" />
+        </label>
+        <datalist id="tc09-rheo-batch-list"></datalist>
+        <label>硫变单号 rheo_no<input name="rheo_no" placeholder="如 RHEO-04" /></label>
+        <button type="submit" class="tc09-btn-sign">硫变预挂签</button>
+      </form>
+      <div id="prehang-guard" class="tc09-guard-note"></div>
+      <div id="prehang-result" style="margin-top:8px"></div>
+      <h3 style="margin:14px 0 6px">预挂签台账</h3>
+      <div id="prehang-table"><p class="muted">加载中…</p></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>TC09 同源失败锁束</h2><button type="button" id="btn-tc09-refresh" class="tc09-btn-ghost">刷新</button></div>
+      <div data-tc09-locks><p class="muted">加载同源锁束…</p></div>
+    </section>
+
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>

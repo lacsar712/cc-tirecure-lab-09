@@ -12,7 +12,7 @@ from db import ensure_db
 from seed import seed_data
 from session_util import COOKIE, TOKEN_HDR, current_user, require_login, require_write
 from services.policy import policy_bundle
-from services import GATE_MOD
+from services import GATE_MOD, tc09_lock
 
 FRONTEND = Path(os.environ.get("LAB_FRONTEND") or str(Path(__file__).resolve().parents[1] / "frontend"))
 
@@ -129,6 +129,98 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    # ------------------------------------------------------------------
+    # TC09 统一失败锁：三栏同源读模型 + 甲案同事务签发 + 乙案归档/对账
+    # ------------------------------------------------------------------
+    def _session_id() -> str:
+        tok = (req.headers or {}).get(TOKEN_HDR) or (req.cookies or {}).get(COOKIE) or ""
+        return str(tok)[:64]
+
+    def _lock_error(e: tc09_lock.LockRejected):
+        return json_bytes(
+            {"error": str(e), "code": e.code, "lock": e.lock}, e.status
+        ) + (None, None, None)
+
+    if method == "GET" and path == "/api/tc09/locks":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(tc09_lock.locks_bundle(req.query.get("ref") or "")) + (None, None, None)
+
+    if method == "GET" and path == "/api/tc09/merge-zone":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(tc09_lock.merge_zone(req.query.get("ref") or "")) + (None, None, None)
+
+    if method == "GET" and path == "/api/certs/reconcile":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(tc09_lock.reconcile()) + (None, None, None)
+
+    if method == "GET" and path == "/api/certs/archive":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({"items": tc09_lock.list_archive()}) + (None, None, None)
+
+    if method == "POST" and path == "/api/certs/sign":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        try:
+            res = tc09_lock.sign_formal(body or {}, u["username"], session_id=_session_id())
+        except tc09_lock.LockRejected as e:
+            return _lock_error(e)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"ok": True, "item": res["item"], "edge": res["edge"],
+                           "lock": res["lock"]}) + (None, None, None)
+
+    if method == "POST" and path == "/api/rheos/pre-sign":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        try:
+            res = tc09_lock.prehang_sign(body or {}, u["username"])
+        except tc09_lock.LockRejected as e:
+            return _lock_error(e)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"ok": True, "item": res["item"], "idempotent": res["idempotent"],
+                           "lock": res["lock"]}) + (None, None, None)
+
+    if method == "GET" and path == "/api/rheos/pre-sign":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes({"items": tc09_lock.list_prehangs()}) + (None, None, None)
+
+    if method == "POST" and path.startswith("/api/balances/") and path.endswith("/fail"):
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        parts = path.strip("/").split("/")
+        try:
+            bal_id = int(parts[2])
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        try:
+            item = tc09_lock.pin_balance_failed(
+                bal_id, str((body or {}).get("reason") or ""), u["username"])
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"ok": True, "item": item}) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"
@@ -154,6 +246,8 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             svc = import_module(f"services.{modname}")
             try:
                 item = svc.create_item(body or {}, u["username"])
+            except tc09_lock.LockRejected as e:
+                return _lock_error(e)
             except ValueError as e:
                 return json_bytes({"error": str(e)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)
@@ -171,6 +265,8 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             svc = import_module(f"services.{modname}")
             try:
                 item = svc.update_status(item_id, str((body or {}).get("status") or ""), u["username"])
+            except tc09_lock.LockRejected as e:
+                return _lock_error(e)
             except ValueError as e:
                 return json_bytes({"error": str(e)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)

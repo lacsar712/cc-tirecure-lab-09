@@ -74,6 +74,15 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
     return item
 
 
+def mark_failed(item_id: int, reason: str, actor: str) -> dict[str, Any]:
+    """TC09 动平衡复检席判失败挂红：原因钉入 fail_reason/note，失败态保留。
+
+    统一委托 tc09_lock.pin_balance_failed，保证详情字段与同源失败锁一致。
+    """
+    from services import tc09_lock
+    return tc09_lock.pin_balance_failed(item_id, reason, actor)
+
+
 def search_keyword(kw: str) -> list[dict[str, Any]]:
     kw = (kw or "").strip()
     rows = list_items(500)

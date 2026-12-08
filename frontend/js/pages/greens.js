@@ -11,6 +11,8 @@
   function bind() {
     TC.wireChrome();
     document.getElementById("btn-refresh").onclick = () => refresh().catch((e) => TC.flash(e, true));
+    const tcBtn = document.getElementById("btn-tc09-refresh");
+    if (tcBtn) tcBtn.onclick = () => TC.loadTc09(true).then(() => TC.flash("TC09 同源失败锁已刷新", false)).catch((e) => TC.flash(e, true));
     document.getElementById("action-form").onsubmit = async (e) => {
       e.preventDefault();
       try {
@@ -21,6 +23,7 @@
         TC.flash(title + "已写入", false);
         e.target.reset();
         await refresh();
+        await TC.loadTc09(true).catch(() => {});
       } catch (ex) { TC.flash(ex, true); }
     };
     document.getElementById("btn-cross").onclick = async () => {

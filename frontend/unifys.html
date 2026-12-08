@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>轮胎硫化台 · 均匀性测</title>
+  <title>轮胎硫化台 · 均匀性测 / 均匀合并区</title>
   <link rel="stylesheet" href="/static/css/tirecure.css" />
 </head>
 <body>
@@ -11,11 +11,24 @@
   <div class="page-main">
 
     <header>
-      <h1>均匀性测</h1>
+      <h1>均匀性测 · 均匀合并区</h1>
       <p class="muted">生胎入模 → 硫化批 → 温压曲线 → 硫变仪读点 → 出模冷却 → 均匀性测 → 动平衡复检 → 出厂硫化签</p>
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card tc09-surface">
+      <div class="card-head">
+        <h2>均匀合并区 · 七工序齐套灯（TC09 同源锁，失败胎绝不假绿）</h2>
+        <button type="button" id="btn-merge-refresh" class="tc09-btn-ghost">刷新合并区</button>
+      </div>
+      <p class="muted" style="margin:4px 0 10px">
+        齐套灯由 <code>/api/tc09/merge-zone</code> 按同一失败锁派生：BATC-07 动平衡失败 → 红灯/禁签；
+        好胎动平衡通过 → 绿灯/可签。与 <a class="tc09-link" href="/balances.html">动平衡抽检栏</a>、<a class="tc09-link" href="/certs.html">出厂签策略屏</a> 同源。
+      </p>
+      <div data-tc09-merge-zone><p class="muted">加载均匀合并区…</p></div>
+    </section>
+
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>

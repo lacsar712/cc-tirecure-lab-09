@@ -11,22 +11,68 @@
   <div class="page-main">
 
     <header>
-      <h1>出厂硫化签</h1>
+      <h1>出厂硫化签 · 出厂签策略屏</h1>
       <p class="muted">生胎入模 → 硫化批 → 温压曲线 → 硫变仪读点 → 出模冷却 → 均匀性测 → 动平衡复检 → 出厂硫化签</p>
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card tc09-surface">
+      <div class="card-head">
+        <h2>TC09 出厂签策略屏 · 失败锁与签徽</h2>
+        <button type="button" id="btn-tc09-refresh" class="tc09-btn-ghost">刷新策略锁束</button>
+      </div>
+      <p class="muted" style="margin:4px 0 10px">
+        签徽只在「动平衡清锁通过」时点亮；BATC-07 / BAL_-07 失败档下签徽不亮、提交被甲案同事务拒写。
+        策略读集合与 <a class="tc09-link" href="/balances.html">动平衡抽检栏</a>、<a class="tc09-link" href="/unifys.html">均匀合并区</a> 同源。
+      </p>
+      <div id="strategy-box"><p class="muted">加载同源锁束…</p></div>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <h2>出厂硫化签签发台（甲案：签发主行 + 动平衡挂靠边同事务）</h2>
+      <form id="sign-desk-form" class="tc09-sign-desk" data-write-only>
+        <label>批号 batch_no
+          <input name="batch_no" id="sign-batch" list="tc09-batch-list" required placeholder="如 BATC-07" />
+        </label>
+        <datalist id="tc09-batch-list"></datalist>
+        <label>签号 cert_no（留空自动生成）<input name="cert_no" placeholder="CERT-…" /></label>
+        <label>签级 sign_grade<input name="sign_grade" type="number" step="0.1" value="9.6" /></label>
+        <button type="submit" class="tc09-btn-sign">出厂硫化签 · 正式签发</button>
+      </form>
+      <div id="sign-guard" class="tc09-guard-note"></div>
+      <div id="sign-result" style="margin-top:8px"></div>
+      <p class="tc09-mini" style="margin-top:8px">
+        失败档提交将返回 <code>FAIL_LOCK / 409</code>：<strong>cure_cert 主行与 cert_balance_edge 挂靠边同事务拒写</strong>，
+        拒绝尝试只沉 <a class="tc09-link" href="#archive-box">只读归档</a>；同胎并发双抢由批次唯一索引裁决，只一路成立。
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>签章册</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
+
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>失败态主表 ⋈ 签章边 · 跨表联查双写对账</h2>
+      <div class="row" style="margin-bottom:8px">
+        <button type="button" id="btn-reconcile" class="tc09-btn-ghost">执行对账</button>
+      </div>
+      <div id="reconcile-box"><p class="muted">点击「执行对账」联查 cure_cert / cert_balance_edge / balance_recheck。</p></div>
+    </section>
+
+    <section class="card" id="archive-box">
+      <div class="card-head"><h2>失败签只读归档（乙路径凭证堆栈）</h2><button type="button" id="btn-archive" class="tc09-btn-ghost">刷新归档</button></div>
+      <div id="archive-table"><p class="muted">被失败锁/争用拒写的签发尝试沉此档，正式签章零改。</p></div>
+    </section>
+
+    <section class="card">
+      <h2>本工序通用写入（草稿/其他状态）</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>cert_no<input name="cert_no" type="text" required /></label>
         <label>batch_no<input name="batch_no" type="text" required /></label>
-        <label>sign_grade<input name="sign_grade" type="number" required /></label>
-        <label>status<input name="status" type="text" required /></label>
+        <label>sign_grade<input name="sign_grade" type="number" step="0.1" required /></label>
+        <label>status<input name="status" type="text" required placeholder="草稿/正式/已签发" /></label>
         <label>note<input name="note" type="text" /></label>
         <button type="submit" data-write-only>提交写入</button>
       </form>
@@ -36,16 +82,16 @@
       <pre id="summary-box" class="mono"></pre>
     </section>
     <section class="card">
-      <h2>联读</h2>
+      <h2>联读（硫化总闸快照）</h2>
       <div class="row">
-        <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
+        <label>引用键<input id="cross-ref" placeholder="批号/引用" value="BATC-07" /></label>
         <button type="button" id="btn-cross">联读</button>
       </div>
       <pre id="cross-out" class="mono"></pre>
       <div id="readiness-box" class="muted" style="margin-top:10px"></div>
     </section>
     <section class="card">
-      <h2>阻断队列（只读）</h2>
+      <h2>阻断队列（只读 · 含 TC09 失败锁）</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services import tc09_lock
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -21,6 +22,10 @@ def get_item(item_id: int) -> dict[str, Any] | None:
 
 def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     data = dict(payload or {})
+    # TC09：凡以正式/已签发档写出厂签，一律走甲案同事务签发核（失败锁拒写主行+边）。
+    # 草稿等非签发档仍走本服务普通建档口。
+    if str(data.get("status") or "") in tc09_lock.SIGN_STATUSES:
+        return tc09_lock.sign_formal(data, actor)["item"]
     data.setdefault("status", '草稿')
     data.setdefault("note", "")
     data.setdefault("actor", "system")
@@ -61,6 +66,9 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
     old = get_item(item_id)
     if not old:
         raise ValueError("记录不存在")
+    # TC09：草稿/试签升正式 = 签发动作，过同一把失败锁并同事务补动平衡挂靠边。
+    if str(status) in tc09_lock.SIGN_STATUSES and str(old.get("status") or "") not in tc09_lock.SIGN_STATUSES:
+        return tc09_lock.sign_existing_cert(old, str(status), actor)["item"]
     with connect() as conn:
         conn.execute(
             "UPDATE cure_cert SET status=?, updated_at=? WHERE id=?",

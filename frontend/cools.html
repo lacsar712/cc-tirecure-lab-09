@@ -16,6 +16,21 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card tc09-surface">
+      <div class="card-head">
+        <h2>TC09 同源失败锁（出模冷却页联读）</h2>
+        <button type="button" id="btn-tc09-refresh" class="tc09-btn-ghost">刷新锁束</button>
+      </div>
+      <p class="muted" style="margin:4px 0 10px">
+        五页同源路线：<a class="tc09-link" href="/balances.html">动平衡复检</a> →
+        <a class="tc09-link" href="/certs.html">出厂硫化签</a> →
+        <a class="tc09-link" href="/unifys.html">均匀性测</a> → 出模冷却 →
+        <a class="tc09-link" href="/greens.html">生胎入模</a>；本卡与其余四页同读 <code>/api/tc09/locks</code>。
+      </p>
+      <div data-tc09-locks><p class="muted">加载同源锁束…</p></div>
+    </section>
+
     <section class="card">
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>

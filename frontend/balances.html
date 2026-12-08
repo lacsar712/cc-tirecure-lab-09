@@ -11,22 +11,42 @@
   <div class="page-main">
 
     <header>
-      <h1>动平衡复检</h1>
+      <h1>动平衡复检 · 动平衡抽检栏</h1>
       <p class="muted">生胎入模 → 硫化批 → 温压曲线 → 硫变仪读点 → 出模冷却 → 均匀性测 → 动平衡复检 → 出厂硫化签</p>
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
-    <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
-      <div id="data-table"></div>
+
+    <section class="card tc09-surface">
+      <div class="card-head">
+        <h2>TC09 动平衡抽检栏 · 失败锁同源灯</h2>
+        <button type="button" id="btn-tc09-refresh" class="tc09-btn-ghost">刷新锁束</button>
+      </div>
+      <p class="muted" style="margin:4px 0 10px">
+        动平衡落「失败」档即挂红：出厂硫化签徽不亮、均匀合并区涂红、硫变席禁止预挂。
+        本栏与 <a class="tc09-link" href="/certs.html">出厂签策略屏</a>、<a class="tc09-link" href="/unifys.html">均匀合并区</a> 同读 <code>/api/tc09/locks</code>。
+      </p>
+      <div id="balance-lock-box"><p class="muted">加载同源锁束…</p></div>
     </section>
+
+    <section class="card">
+      <div class="card-head"><h2>动平衡复检册（BAL_-07 为题眼）</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="data-table"></div>
+      <p class="tc09-mini" style="margin-top:8px">每行可「判失败挂红」并钉死失败原因；点击「详情」查看原因钉档与同源锁态。</p>
+    </section>
+
+    <section class="card">
+      <h2>动平衡详情 · 失败原因钉档</h2>
+      <div id="balance-detail-box"><p class="muted">点击上方任意行的「详情」查看；BAL_-07 失败原因将在此钉死，失败态不会被签发尝试清除。</p></div>
+    </section>
+
     <section class="card">
       <h2>本工序写入</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>bal_no<input name="bal_no" type="text" required /></label>
         <label>batch_no<input name="batch_no" type="text" required /></label>
-        <label>gram_mm<input name="gram_mm" type="number" required /></label>
-        <label>status<input name="status" type="text" required /></label>
+        <label>gram_mm<input name="gram_mm" type="number" step="0.1" required /></label>
+        <label>status<input name="status" type="text" required placeholder="未测/待测/已完成/失败" /></label>
         <label>note<input name="note" type="text" /></label>
         <button type="submit" data-write-only>提交写入</button>
       </form>
@@ -36,16 +56,16 @@
       <pre id="summary-box" class="mono"></pre>
     </section>
     <section class="card">
-      <h2>联读</h2>
+      <h2>联读（硫化总闸快照）</h2>
       <div class="row">
-        <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
+        <label>引用键<input id="cross-ref" placeholder="批号/引用，如 BATC-07" value="BATC-07" /></label>
         <button type="button" id="btn-cross">联读</button>
       </div>
       <pre id="cross-out" class="mono"></pre>
       <div id="readiness-box" class="muted" style="margin-top:10px"></div>
     </section>
     <section class="card">
-      <h2>阻断队列（只读）</h2>
+      <h2>阻断队列（只读 · 含 TC09 失败锁）</h2>
       <div id="triage-hint" class="muted">加载中…</div>
     </section>
   </div>

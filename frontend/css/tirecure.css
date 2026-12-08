@@ -31,3 +31,63 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .nav-top a.active,.nav-top a:hover{border-color:var(--accent);color:var(--accent)}
 .brand{font-weight:700;margin-right:8px;color:var(--accent)}
 
+/* ================= TC09 统一失败锁 · 三栏同源视觉 ================= */
+:root{
+  --lock-red:#e5484d;--lock-red-deep:#5a2024;--lock-green:#3fbf7f;
+  --lock-amber:#e0a44a;--lock-gray:#8a746c;--lock-gold:#e8b84b;
+}
+.tc09-banner{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--lock-red);
+  background:linear-gradient(180deg,#4a1f22,#33161a);box-shadow:0 0 0 1px #e5484d33,0 8px 24px #00000044}
+.tc09-banner.ok{border-color:var(--lock-green);background:linear-gradient(180deg,#1d3a2c,#16291f)}
+.tc09-banner h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.tc09-banner ul{margin:6px 0 0;padding-left:20px}
+.tc09-banner li{margin:3px 0;font-size:13px}
+.tc09-banner .rule{margin-top:8px;font-size:12px;color:var(--muted);border-top:1px dashed #e5484d55;padding-top:6px}
+.tc09-lamp{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;flex:none}
+.tc09-lamp.red{background:var(--lock-red);box-shadow:0 0 8px var(--lock-red);animation:tc09-pulse 1.4s infinite}
+.tc09-lamp.green{background:var(--lock-green);box-shadow:0 0 8px #3fbf7f99}
+.tc09-lamp.amber{background:var(--lock-amber);box-shadow:0 0 8px #e0a44a99}
+.tc09-lamp.gray{background:var(--lock-gray)}
+@keyframes tc09-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+.tc09-state{font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.tc09-state.red{color:#ff8a8e;background:#e5484d22}
+.tc09-state.green{color:#7ee2b0;background:#3fbf7f1c}
+.tc09-state.amber{color:#f0c179;background:#e0a44a1c}
+.tc09-state.gray{color:var(--muted)}
+.tc09-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px;border:1.5px solid var(--line);color:var(--muted);background:#00000022}
+.tc09-badge.lit{color:#241a05;background:linear-gradient(180deg,#f4d27a,var(--lock-gold));border-color:#f4d27a;box-shadow:0 0 14px #e8b84b88}
+.tc09-badge.dead{color:#ff9a9d;border-color:var(--lock-red);background:#e5484d18;box-shadow:inset 0 0 12px #e5484d22}
+.tc09-badge .tc09-lamp{margin-right:0}
+tr.tc09-row-red{background:#e5484d14}
+tr.tc09-row-red td{border-bottom-color:#7a3034}
+.tc09-reason{color:#ff9a9d;font-size:12px;line-height:1.5}
+.tc09-reason::before{content:"失败原因 · ";font-weight:700}
+.tc09-lock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.tc09-lock-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#00000022}
+.tc09-lock-item.red{border-color:var(--lock-red);background:#e5484d10}
+.tc09-lock-item.green{border-color:#3fbf7f66;background:#3fbf7f0d}
+.tc09-lock-item .li-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tc09-lock-item .li-batch{font-weight:700;font-size:14px}
+.tc09-lock-item .li-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.tc09-step-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tc09-step{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tc09-step.present{color:var(--text);border-color:var(--line)}
+.tc09-step.failed{color:#ff9a9d;border-color:var(--lock-red);background:#e5484d18;font-weight:700}
+.tc09-step.missing{opacity:.55;border-style:dashed}
+.tc09-merge-table td,.tc09-merge-table th{vertical-align:top}
+.tc09-sign-desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.tc09-btn-sign{background:linear-gradient(180deg,#f4d27a,#d9a93f);color:#241a05;font-size:15px;padding:11px 18px;border-radius:10px;border:1px solid #f4d27a;box-shadow:0 6px 18px #e8b84b33}
+.tc09-btn-sign:disabled{filter:grayscale(.7) brightness(.7);cursor:not-allowed;box-shadow:none}
+.tc09-btn-danger{background:linear-gradient(180deg,#e86064,#b33237);color:#fff;border:1px solid #ff8a8e}
+.tc09-btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.tc09-guard-note{font-size:13px;padding:8px 10px;border-radius:8px;margin-top:8px;display:none}
+.tc09-guard-note.show{display:block}
+.tc09-guard-note.block{background:#e5484d1c;border:1px solid var(--lock-red);color:#ffb4b6}
+.tc09-guard-note.pass{background:#3fbf7f14;border:1px solid #3fbf7f66;color:#8ee6bd}
+.tc09-recon-ok{color:#7ee2b0;font-weight:700}
+.tc09-recon-bad{color:#ff8a8e;font-weight:700}
+.tc09-detail{border:1px solid var(--line);border-radius:10px;padding:12px;background:#00000022;font-size:13px;white-space:pre-wrap;max-height:360px;overflow:auto}
+.chip.lock{border-color:var(--lock-red);color:#ff8a8e;background:#e5484d18;font-weight:700}
+.tc09-link{color:var(--lock-gold);text-decoration:none}
+.tc09-link:hover{text-decoration:underline}
+.tc09-mini{font-size:12px;color:var(--muted)}
